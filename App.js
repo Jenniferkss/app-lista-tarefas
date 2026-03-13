@@ -1,59 +1,102 @@
-import { useState} from 'react';
-import { StyleSheet, Text, View,TextInput,TouchableOpacity, FlatList } from 'react-native';
+import { useState } from "react";
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
+} from "react-native";
 
 export default function App() {
-  const [novaTarefa,setNovaTarefa] = useState('');
+  // =============================================================
+  // 1. ESTADOS (A memória do nosso App)
+  // =============================================================
+
+  // Guarda o que o usuário está digitando no input agora
+  const [novaTarefa, setNovaTarefa] = useState("");
+
+  // Guarda a nossa lista completa de tarefas (começa vazia)
   const [listaTarefas, setListaTarefas] = useState([]);
-if (novaTarefa.trim() === '') return; 
 
-const tarefaObjeto = {
-  id: String(Date.now()),
-  texto: novaTarefa
-};
-setListaTarefas([...listaTarefas, tarefaObjeto]);
-setNovaTarefa('');
-};
-const removerTarefa = (idParaRemover) => {
-  const listaFiltrada = listaTarefas.filter(item => item.id !== idParaRemover)
-  setListaTarefas(listaFiltrada);
-};
+  // =============================================================
+  // 2. FUNÇÕES DE MANIPULAÇÃO (A Lógica)
+  // =============================================================
 
-return (
-  <View style={styles.container}> 
-  <Text style={styles.titulo}> Minhas Tarefas</Text>
-<View style={styles.inputContainer}>
-  <TextInput
-   style={styles.input} 
-   placeholder="O que vamos fazer hoje?"
-   value={novaTarefa}
-   onChangeText={setNovaTarefa}
-/>
-<TouchableOpacity style={styles.botaoAdicionar} onPress={adicionarTarefa}> 
-  <Text style={styles.textoBotaoAdicionar}>+</Text>
-</TouchableOpacity>
-  </View>  
+  // Função para ADICIONAR (Usando o Spread Operator)
+  const adicionarTarefa = () => {
+    //Evita adicionar tarefa vazia
+    if (novaTarefa.trim() === '') return;
 
-  <FlatList 
-  data={listaTarefas}
-  keyExtractor={(item) => item.id}
-  renderItem={({item}) => (
-    <View styles={styles.itemLista}> 
-    <Text style={styles.textoItem}>
-      {item.texto}</Text>
+    // Cria um objeto para a nova tarefa com um ID único
+    // Dica: Usamos o Date.now() para gerar um número único baseado no tempo
+    const tarefaObjeto = {
+      id: String(Date.now()),
+      texto: novaTarefa
+    };
 
-      <TouchableOpacity 
-      style={styles.botaoRemover}
-      onPress={() => removerTarefa(item.id)}>
-        <Text style={styles.textoBotaoRemover}>X</Text>
-      </TouchableOpacity>
-  </View>
-  )}
-  ListEmptyComponent={() => (
-    <Text style={styles.textoVazio}> Nenhuma tarefa por aqui. Voce esta livre </Text>
-  )}
-  />
-  </View>
-); 
+    // A MÁGICA DA IMUTABILIDADE AQUI!
+    // Pegamos tudo que já tinha na lista (...listaTarefas) e jogamos o novo item no final
+    setListaTarefas([...setListaTarefas, tarefaObjeto]);
+
+    //Limpa o input para o usuário digitar a próxima
+    setNovaTarefa('');
+  };
+
+  // Função para REMOVER (Usando o Filter)
+  const removerTarefa = (idParaRemover) => {
+    // O filter atua como um "segurança de balada"
+    // Ele cria uma nova lista deixando passar APENAS quem tem o ID diferente do que queremos apagar
+    const listaFiltrada = setListaTarefas.filter(item => item.id !== idParaRemover);
+
+    // Atualizamos o estado com essa nova lista
+    setListaTarefas(listaFiltrada);
+  }
+
+  // ==================================================
+  // 3. O VISUAL (Renderização)
+  // ==================================================
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.titulo}>Minhas tarefas</Text>
+      <View style={styles.inputContainer}>
+        <TextInput
+          style={styles.input}
+          placeholder="O que vamos fazer hoje?"
+          value={novaTarefa}
+          onChangeText={setNovaTarefa}
+          />
+          <TouchableOpacity style={styles.botaoAdicionar} onPress={adicionarTarefa}>
+            <Text style={styles.textoBotaoAdicionar}>+</Text>
+          </TouchableOpacity>
+      </View>
+
+      <FlatList
+        data={listaTarefas}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <View style={styles.itemLista}>
+            <Text style={styles.textoItem}>{item.texto}</Text>
+
+            <TouchableOpacity
+              style={styles.botaoRemover}
+              onPress={() => removerTarefa(item.id)}
+              >
+                <Text style={styles.textoBotaoRemover}>X</Text>
+              </TouchableOpacity>
+            </View>
+        )}
+        ListEmptyComponent={() => (
+          <Text style={styles.textoVazio}>
+            Nenhuma tarefa por aqui. Você está livre! 🏖️
+          </Text>
+        )}
+        />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
